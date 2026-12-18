@@ -10,7 +10,7 @@ export default defineConfig({
     outDir:"dist",
     emptyOutDir:true,
     rollupOptions:{
-      input:{dashboard:resolve(root,"index.html"),popup:resolve(root,"popup.html"),background:resolve(root,"src/background.ts")},
+      input:{dashboard:resolve(root,"index.html"),popup:resolve(root,"popup.html")},
       output:{entryFileNames:"[name].js",chunkFileNames:"assets/[name]-[hash].js",assetFileNames:"assets/[name]-[hash][extname]"}
     }
   }
