@@ -87,7 +87,7 @@ api.runtime.onUserScriptMessage?.addListener((message: any, sender: any) => {
 
 api.runtime.onMessage.addListener((message: any, _sender: any, reply: (value: any) => void) => {
   (async () => {
-    if (message?.type === "SCRIPTIX_SYNC") return await syncAll().then(() => ({ ok: true }));
+    if (message?.type === "SCRIPTIX_SYNC") { await syncAll(); return { ok: true }; }
     if (message?.type === "SCRIPTIX_UPDATE") return await updateOne(message.script);
     if (message?.type === "SCRIPTIX_RUN_ACTIVE") {
       const tab = await api.tabs.get(message.tabId);
