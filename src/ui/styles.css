@@ -12,3 +12,5 @@
 .toolbar>.icon-btn{width:36px;height:36px;border:1px solid var(--line);background:var(--panel)}.import-btn input{display:none!important}
 @media(max-width:760px){.script-grid{grid-template-columns:minmax(0,1fr)}.script-card{grid-template-columns:44px minmax(0,1fr) 36px;padding:12px}.script-icon{width:44px;height:44px}.card-actions{grid-column:1/-1;grid-row:2;flex-wrap:wrap}.toolbar{align-items:center}.filters{flex-basis:100%;min-width:0}}
 @media(max-width:430px){.popup-app .script-card{grid-template-columns:38px minmax(0,1fr) 34px}.popup-app .card-actions{grid-column:1/-1;display:flex;justify-content:flex-end}.popup-app .toolbar>select{min-width:0;max-width:100%}}
+
+.monaco .cm-editor{height:100%;font-size:14px}.monaco .cm-scroller{overflow:auto}.monaco .cm-content{padding:14px 0}.monaco .cm-gutters{background:#171512;border-right:1px solid var(--line)}.monaco .cm-activeLineGutter,.monaco .cm-activeLine{background:#ffffff08}
