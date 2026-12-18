@@ -1,0 +1,21 @@
+import { readFile, access } from "node:fs/promises";
+import { resolve } from "node:path";
+import assert from "node:assert/strict";
+const target=process.argv[2];
+assert.ok(["firefox","opera"].includes(target),"Target must be firefox or opera");
+const root=resolve("dist");
+const manifest=JSON.parse(await readFile(resolve(root,"manifest.json"),"utf8"));
+assert.equal(manifest.manifest_version,3);
+assert.equal(manifest.name,"SCRIPTIX");
+await access(resolve(root,manifest.action.default_popup));
+for(const p of Object.values(manifest.icons??{})) await access(resolve(root,p));
+await access(resolve(root,manifest.action.default_icon));
+const backgroundPath=target==="firefox"?manifest.background?.scripts?.[0]:manifest.background?.service_worker;
+assert.ok(backgroundPath,"Missing background entry");
+const background=await readFile(resolve(root,backgroundPath),"utf8");
+assert.ok(background.length>1000,"Background bundle unexpectedly small");
+assert.ok(!/^\s*(?:import|export)\s/m.test(background),"Background must be self-contained");
+assert.ok(background.includes("SCRIPTIX_SYNC"),"Background handlers missing");
+if(target==="firefox"){assert.equal(manifest.browser_specific_settings?.gecko?.strict_min_version,"153.0");assert.ok(manifest.optional_permissions?.includes("userScripts"));assert.ok(!manifest.permissions?.includes("userScripts"));}
+else assert.ok(manifest.permissions?.includes("userScripts"));
+console.log("Verified "+target+" manifest, popup, icons and self-contained background bundle.");
