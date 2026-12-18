@@ -37,7 +37,7 @@ await page.evaluate(async () => {
   db.close();
 });
 await page.reload({ waitUntil: "networkidle" });
-await page.getByText("YouTube Enhancer", { exact: true }).first().waitFor();
+await page.locator(".script-card").filter({ hasText: "YouTube Enhancer" }).first().waitFor({ state: "visible" });
 await page.screenshot({ path: "artifacts/scriptix-dashboard-preview.png", fullPage: true });
 const editButton = page.locator('button[title="Edit"]').first();
 await editButton.click();
