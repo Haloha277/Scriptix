@@ -35,3 +35,7 @@ Host permissions are optional and requested for the user-selected sites where a 
 9. Restart Firefox and confirm enabled scripts are restored.
 
 No reviewer account or external credentials are required. User scripts are supplied and controlled by the end user.
+
+## Add-ons Linter note
+
+The production package currently produces two `UNSAFE_VAR_ASSIGNMENT` warnings on the bundled React DOM runtime's generic DOM-property handling for the `innerHTML` property. A source audit found no application-authored use of `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, or React's `dangerouslySetInnerHTML`. SCRIPTIX renders script metadata and user-controlled text through React text nodes and does not inject userscript source as dashboard HTML. These two warnings are framework-runtime false positives rather than application code paths. The Mozilla Add-ons Linter reports zero errors.
