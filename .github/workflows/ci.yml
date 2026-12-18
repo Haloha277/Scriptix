@@ -19,8 +19,12 @@ jobs:
       - run: npm run build:firefox
       - run: npm run build:opera
       - run: npm run lint:amo
-      - run: npm audit --audit-level=high
+      - run: npm audit --audit-level=moderate
       - run: npx playwright install --with-deps chromium
+      - name: Package source for AMO review
+        run: |
+          git archive --format=zip --output artifacts/scriptix-source.zip HEAD
+          zip -q artifacts/scriptix-source.zip package-lock.json
       - name: Capture real UI preview
         run: |
           npx vite preview --host 127.0.0.1 --port 4173 > /tmp/scriptix-preview.log 2>&1 &
