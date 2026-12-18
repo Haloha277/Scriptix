@@ -1,1 +1,81 @@
-import{listScripts,getSetting}from"./storage";import{api}from"./browser";const registered=new Set<string>();async function unregister(id:string){try{await api.userScripts?.unregister({ids:[id]});}catch(e){console.warn("[SCRIPTIX] Unregister failed:",id,e);}registered.delete(id);}async function register(s:any){await unregister(s.id);const globalAuto=await getSetting("autoRun",true);if(!globalAuto||!s.enabled||!s.autoRun||!s.matches?.length)return;if(!api.userScripts?.register)throw new Error("WebExtensions userScripts API unavailable. On Chromium, check the Allow User Scripts extension setting; on Firefox, grant the optional permission.");await api.userScripts.register([{id:s.id,matches:s.matches,js:[{code:s.source}],runAt:s.runAt??"document_idle",allFrames:false,world:"USER_SCRIPT"}]);registered.add(s.id);}async function syncAll(){for(const s of await listScripts()){try{await register(s);}catch(e){console.warn("[SCRIPTIX] Registration failed:",s.name,e);}}}api.runtime.onInstalled?.addListener(()=>{void syncAll();});api.runtime.onStartup?.addListener(()=>{void syncAll();});api.runtime.onMessage.addListener((m:any,_s:any,reply:(v:any)=>void)=>{(async()=>{if(m?.type==="SCRIPTIX_SYNC"){await syncAll();return{ok:true};}if(m?.type==="SCRIPTIX_UPDATE"){if(m.script.enabled&&m.script.autoRun)await register(m.script);else await unregister(m.script.id);return{ok:true};}if(m?.type==="SCRIPTIX_RUN_ACTIVE"){const tab=await api.tabs.get(m.tabId);if(!tab.url||!/^https?:\\/\\//.test(tab.url))throw new Error("Only HTTP/HTTPS pages are supported.");if(!api.userScripts?.execute)throw new Error("Instant execution requires the browser's userScripts.execute API (Firefox current versions or Chromium 135+). Update the browser or enable Auto Run and reload the matching page.");const s=m.script;const result=await api.userScripts.execute({target:{tabId:m.tabId},js:[{code:s.source}],world:"USER_SCRIPT",injectImmediately:true});const failure=result?.find((x:any)=>x.error);if(failure)throw new Error(failure.error);return{ok:true,message:"Script executed in the active tab."};}if(m?.type==="SCRIPTIX_DISABLE_ALL"){for(const id of [...registered])await unregister(id);return{ok:true};}return{ok:false,error:"Unknown command"};})().then(reply).catch(e=>reply({ok:false,error:e instanceof Error?e.message:String(e)}));return true;});
+import { listScripts, getSetting } from "./storage";
+import { api } from "./browser";
+
+const registered = new Set<string>();
+
+async function unregister(id: string) {
+  try {
+    await api.userScripts?.unregister({ ids: [id] });
+  } catch (error) {
+    console.warn("[SCRIPTIX] Unregister failed:", id, error);
+  }
+  registered.delete(id);
+}
+
+async function register(script: any) {
+  await unregister(script.id);
+  const globalAutoRun = await getSetting("autoRun", true);
+  if (!globalAutoRun || !script.enabled || !script.autoRun || !script.matches?.length) return;
+  if (!api.userScripts?.register) {
+    throw new Error("userScripts API unavailable. On Chromium, enable Allow User Scripts in extension details; on Firefox, grant the optional permission.");
+  }
+  await api.userScripts.register([{
+    id: script.id,
+    matches: script.matches,
+    js: [{ code: script.source }],
+    runAt: script.runAt ?? "document_idle",
+    allFrames: false,
+    world: "USER_SCRIPT"
+  }]);
+  registered.add(script.id);
+}
+
+async function syncAll() {
+  for (const script of await listScripts()) {
+    try { await register(script); }
+    catch (error) { console.warn("[SCRIPTIX] Registration failed:", script.name, error); }
+  }
+}
+
+api.runtime.onInstalled?.addListener(() => { void syncAll(); });
+api.runtime.onStartup?.addListener(() => { void syncAll(); });
+
+api.runtime.onMessage.addListener((message: any, _sender: any, reply: (value: any) => void) => {
+  (async () => {
+    if (message?.type === "SCRIPTIX_SYNC") {
+      await syncAll();
+      return { ok: true };
+    }
+    if (message?.type === "SCRIPTIX_UPDATE") {
+      if (message.script.enabled && message.script.autoRun) await register(message.script);
+      else await unregister(message.script.id);
+      return { ok: true };
+    }
+    if (message?.type === "SCRIPTIX_RUN_ACTIVE") {
+      const tab = await api.tabs.get(message.tabId);
+      if (!tab.url || !(tab.url.startsWith("http://") || tab.url.startsWith("https://"))) {
+        throw new Error("Only HTTP/HTTPS pages are supported.");
+      }
+      if (!api.userScripts?.execute) {
+        throw new Error("Instant execution requires userScripts.execute. Update Firefox or use Chromium 135+ and enable Allow User Scripts.");
+      }
+      const result = await api.userScripts.execute({
+        target: { tabId: message.tabId },
+        js: [{ code: message.script.source }],
+        world: "USER_SCRIPT",
+        injectImmediately: true
+      });
+      const failure = result?.find((item: any) => item.error);
+      if (failure) throw new Error(failure.error);
+      return { ok: true, message: "Script executed in the active tab." };
+    }
+    if (message?.type === "SCRIPTIX_DISABLE_ALL") {
+      for (const id of [...registered]) await unregister(id);
+      return { ok: true };
+    }
+    return { ok: false, error: "Unknown command" };
+  })().then(reply).catch(error => {
+    reply({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  });
+  return true;
+});
