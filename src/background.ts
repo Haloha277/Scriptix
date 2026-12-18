@@ -36,7 +36,13 @@ async function unregisterAll() {
 }
 
 async function syncAll() {
-  if (!api.userScripts?.register) {\n    const saved = await listScripts();\n    if (saved.some(script => script.enabled && script.autoRun) && await getSetting("autoRun", true)) {\n      throw new Error("The userScripts API is unavailable. Grant the permission or update your browser.");\n    }\n    return;\n  }
+  if (!api.userScripts?.register) {
+    const saved = await listScripts();
+    if (saved.some(script => script.enabled && script.autoRun) && await getSetting("autoRun", true)) {
+      throw new Error("The userScripts API is unavailable. Grant the permission or update your browser.");
+    }
+    return;
+  }
   await unregisterAll();
   const globalAutoRun = await getSetting("autoRun", true);
   if (!globalAutoRun) return;
