@@ -14,12 +14,22 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run typecheck
+      - run: npm test
       - run: npm run build
       - run: npm run build:firefox
       - run: npm run build:opera
+      - run: npx playwright install --with-deps chromium
+      - name: Capture real UI preview
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 > /tmp/scriptix-preview.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run preview:screenshot
       - uses: actions/upload-artifact@v4
         with:
-          name: scriptix-browser-packages
+          name: scriptix-browser-packages-and-preview
           path: artifacts/*
           if-no-files-found: error
           retention-days: 14

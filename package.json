@@ -10,7 +10,8 @@
     "build:firefox": "cross-env SCRIPTIX_TARGET=firefox vite build && node scripts/package.mjs firefox",
     "build:opera": "cross-env SCRIPTIX_TARGET=opera vite build && node scripts/package.mjs opera",
     "build:all": "npm run build:firefox && npm run build:opera",
-    "test": "vitest run"
+    "test": "vitest run",
+    "preview:screenshot": "node scripts/capture-preview.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
@@ -30,6 +31,7 @@
     "typescript": "^5.7.2",
     "vite": "^6.0.1",
     "vitest": "^2.1.8",
-    "@types/node": "^22.10.2"
+    "@types/node": "^22.10.2",
+    "playwright": "^1.57.0"
   }
 }

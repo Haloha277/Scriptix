@@ -1,19 +1,28 @@
-# Implementation status
+# SCRIPTIX implementation status
 
-## Foundation
-- React + TypeScript + Vite multi-entry extension app.
-- Sunset Orange dashboard and quick popup.
-- My Scripts CRUD, search, filter, sort, duplicate, import/export.
-- IndexedDB persistence and Monaco editor integration.
-- Userscript metadata parser and background registration adapter.
-- Firefox and Opera manifests with browser-specific permission handling.
-- ZIP/XPI archive packaging script; Firefox output is unsigned and needs AMO signing for permanent installation.
+## Implemented
+- React + TypeScript + Vite extension UI with Sunset Orange palette.
+- Monaco JavaScript editor, multiple open tabs, script metadata parser.
+- Userscript CRUD, search, enabled/disabled filtering, sorting, duplicate, JSON import/export.
+- IndexedDB persistence for scripts, settings, and console logs.
+- Firefox and Opera package targets.
+- Runtime console/error forwarding through the dedicated user-script message event.
+- Active-tab execution through `userScripts.execute()` where supported.
+- Rebuild registration set from persisted scripts, avoiding reliance on in-memory service-worker state.
+- Per-site permission request before enabling or manually running a script.
+- Disable All persists each script as disabled rather than only clearing transient registrations.
 
-## Verification still required
-- Run npm install, typecheck and both browser builds in CI/local environment.
-- Confirm userScripts permission onboarding in real Firefox and Opera versions.
-- Manual run currently registers a one-shot userscript and requires a page reload; instant execution is not implemented.
-- Runtime console forwarding from userScripts into dashboard is not implemented.
-- Multi-tab editor state, script version history, and DOM inspector are follow-up features.
+## Automated verification
+- TypeScript typecheck.
+- Vite production build.
+- Firefox package build.
+- Opera package build.
+- Metadata parser unit tests.
 
-Do not claim complete runtime compatibility until tested in real browser builds.
+## Not yet verified
+- Installation and runtime behavior in actual Firefox and Opera desktop releases.
+- Firefox XPI is unsigned; permanent installation requires signing through Mozilla Add-ons.
+- Pixel-level comparison against the original user-provided design image. That source image was not available for inspection during the current implementation pass.
+- Browser-specific permission prompts, script persistence across restart/update, and console bridge must still be manually tested on both browsers.
+
+Do not describe this build as a verified production release until the real-browser test matrix passes.
