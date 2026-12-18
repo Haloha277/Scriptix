@@ -16,6 +16,6 @@ const background=await readFile(resolve(root,backgroundPath),"utf8");
 assert.ok(background.length>1000,"Background bundle unexpectedly small");
 assert.ok(!/^\s*(?:import|export)\s/m.test(background),"Background must be self-contained");
 assert.ok(background.includes("SCRIPTIX_SYNC"),"Background handlers missing");
-if(target==="firefox"){assert.equal(manifest.browser_specific_settings?.gecko?.strict_min_version,"153.0");assert.ok(manifest.optional_permissions?.includes("userScripts"));assert.ok(!manifest.permissions?.includes("userScripts"));}
+if(target==="firefox"){assert.equal(manifest.browser_specific_settings?.gecko?.strict_min_version,"153.0");assert.ok(manifest.optional_permissions?.includes("userScripts"));assert.deepEqual(manifest.browser_specific_settings?.gecko?.data_collection_permissions?.required,["none"]);assert.ok(!manifest.permissions?.includes("userScripts"));}
 else assert.ok(manifest.permissions?.includes("userScripts"));
 console.log("Verified "+target+" manifest, popup, icons and self-contained background bundle.");
