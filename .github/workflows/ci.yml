@@ -17,3 +17,9 @@ jobs:
       - run: npm run build
       - run: npm run build:firefox
       - run: npm run build:opera
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scriptix-browser-packages
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 14
