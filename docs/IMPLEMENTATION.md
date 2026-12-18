@@ -1,12 +1,19 @@
 # Implementation status
 
-Foundation includes React + TypeScript + Vite, Sunset Orange UI, My Scripts CRUD, IndexedDB, Monaco Editor, metadata parser, popup and dashboard entries, and browser-specific manifest packaging.
+## Foundation
+- React + TypeScript + Vite multi-entry extension app.
+- Sunset Orange dashboard and quick popup.
+- My Scripts CRUD, search, filter, sort, duplicate, import/export.
+- IndexedDB persistence and Monaco editor integration.
+- Userscript metadata parser and background registration adapter.
+- Firefox and Opera manifests with browser-specific permission handling.
+- ZIP/XPI archive packaging script; Firefox output is unsigned and needs AMO signing for permanent installation.
 
-## Runtime limitations to verify
-- The background adapter registers enabled Auto Run scripts through userScripts.register.
-- The userScripts API must be granted and supported by the target browser.
-- Manual execution currently registers a one-time userscript and asks the user to reload the page; it is not yet instant execution.
-- Runtime console forwarding from the userscript world is not implemented yet.
-- Opera userScripts API support must be verified on the target Opera release.
+## Verification still required
+- Run npm install, typecheck and both browser builds in CI/local environment.
+- Confirm userScripts permission onboarding in real Firefox and Opera versions.
+- Manual run currently registers a one-shot userscript and requires a page reload; instant execution is not implemented.
+- Runtime console forwarding from userScripts into dashboard is not implemented.
+- Multi-tab editor state, script version history, and DOM inspector are follow-up features.
 
-These are explicit follow-up requirements; do not claim complete runtime parity until verified in real Firefox and Opera builds.
+Do not claim complete runtime compatibility until tested in real browser builds.
