@@ -44,6 +44,7 @@ async function syncAll() {
   const runnable = scripts.filter(script => script.enabled && script.autoRun && script.matches?.length);
   if (!runnable.length) return;
   await configureMessaging();
+  const failures: string[] = [];
   for (const script of runnable) {
     try {
       await api.userScripts.register([{
@@ -55,9 +56,12 @@ async function syncAll() {
         world: "USER_SCRIPT"
       }]);
     } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      failures.push(`${script.name}: ${detail}`);
       console.error("[SCRIPTIX] Could not register", script.name, error);
     }
   }
+  if (failures.length) throw new Error(`Could not register ${failures.length} script(s): ${failures.join("; ")}`);
 }
 
 async function updateOne(script: any) {
