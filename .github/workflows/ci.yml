@@ -18,6 +18,8 @@ jobs:
       - run: npm run build
       - run: npm run build:firefox
       - run: npm run build:opera
+      - run: npm run lint:amo
+      - run: npm audit --audit-level=high
       - run: npx playwright install --with-deps chromium
       - name: Capture real UI preview
         run: |
